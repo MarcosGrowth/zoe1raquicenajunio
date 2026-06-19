@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoe Moda — Overview Junio 2026 MTD</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gw-fucsia: #FF0F7B;
+    --gw-fucsia-dark: #D4006A;
+    --gw-fucsia-light: #FF69B4;
+    --gw-fucsia-ultra: #FFD6E8;
+    --gw-bg: #F5F5F5;
+    --gw-text: #333333;
+    --gw-muted: #888888;
+    --gw-radius: 14px;
+    --gw-radius-sm: 8px;
+  }
+  body { font-family: 'Montserrat', sans-serif; background: var(--gw-bg); color: var(--gw-text); }
+
+  /* NAV */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 36px;
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #eee;
+  }
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ddd; cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  .nav-dot.active { background: var(--gw-fucsia); transform: scale(1.4); }
+  .nav-label { font-size: 11px; font-weight: 700; color: var(--gw-muted); text-transform: uppercase; letter-spacing: .05em; }
+  .nav-sep { width: 1px; height: 18px; background: #ddd; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--gw-fucsia-ultra); color: var(--gw-fucsia-dark);
+    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    padding: 4px 10px; border-radius: 20px;
+  }
+
+  /* SLIDES */
+  .slide {
+    min-height: 100vh; padding: 84px 52px 48px;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    scroll-margin-top: 52px;
+  }
+
+  /* HEADER */
+  .slide-header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .slide-header {
+    background: var(--gw-fucsia); color: #fff;
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+    padding: 9px 18px; border-radius: var(--gw-radius-sm);
+  }
+  .slide-period { font-size: 12px; font-weight: 600; color: var(--gw-muted); }
+  .slide-period strong { color: var(--gw-fucsia); }
+
+  /* KPI CARDS */
+  .kpi-row { display: grid; gap: 14px; margin-bottom: 24px; }
+  .kpi-3 { grid-template-columns: repeat(3, 1fr); }
+  .kpi-4 { grid-template-columns: repeat(4, 1fr); }
+  .kpi-2 { grid-template-columns: repeat(2, 1fr); }
+  .kpi-card {
+    background: var(--gw-fucsia); color: #fff;
+    border-radius: var(--gw-radius); padding: 20px 22px;
+  }
+  .kpi-card.light { background: #fff; border: 2px solid var(--gw-fucsia); color: var(--gw-text); }
+  .kpi-card.light .kv { color: var(--gw-fucsia); }
+  .kpi-card.light .kl, .kpi-card.light .ks { color: var(--gw-muted); }
+  .kpi-card.dark { background: #1a1a2e; color: #fff; }
+  .kpi-card.dark .kv { color: #fff; }
+  .kpi-card.dark .kl, .kpi-card.dark .ks { color: rgba(255,255,255,.6); }
+  .kl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .85; margin-bottom: 4px; }
+  .kv { font-size: 26px; font-weight: 900; line-height: 1.1; }
+  .ks { font-size: 11px; opacity: .8; margin-top: 2px; }
+  .kd { font-size: 11px; font-weight: 700; margin-top: 4px; color: #4ade80; }
+  .kd.warn { color: #fbbf24; }
+  .kd.neutral { color: rgba(255,255,255,.65); }
+
+  /* MAIN LAYOUT */
+  .main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .main-layout-3 { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 24px; align-items: start; }
+
+  /* CHART CARD */
+  .chart-card {
+    background: #fff; border-radius: var(--gw-radius);
+    padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .chart-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--gw-muted); margin-bottom: 18px;
+  }
+  .chart-wrap { position: relative; width: 100%; height: 220px; }
+  .donut-legend { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .legend-item {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-text { flex: 1; }
+  .legend-name { font-size: 12px; font-weight: 700; color: var(--gw-text); }
+  .legend-val { font-size: 11px; color: var(--gw-muted); }
+  .legend-roas { font-size: 11px; font-weight: 800; color: var(--gw-fucsia); margin-left: auto; white-space: nowrap; }
+
+  /* SHARE BARS */
+  .share-section { background: #fff; border-radius: var(--gw-radius); padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+  .share-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--gw-muted); margin-bottom: 20px; }
+  .share-item { margin-bottom: 18px; }
+  .share-item:last-child { margin-bottom: 0; }
+  .share-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .share-name { font-size: 12px; font-weight: 700; }
+  .share-pct { font-size: 13px; font-weight: 900; color: var(--gw-fucsia); }
+  .share-bar-bg { background: #f0f0f0; border-radius: 6px; height: 8px; width: 100%; overflow: hidden; }
+  .share-bar-fill { height: 100%; border-radius: 6px; transition: width .8s ease; }
+  .share-vs { font-size: 10px; font-weight: 700; color: var(--gw-muted); margin-top: 5px; }
+  .share-vs span.up { color: #22c55e; }
+  .share-vs span.down { color: #ef4444; }
+
+  /* META CARD */
+  .meta-card {
+    background: #fff; border-radius: var(--gw-radius);
+    padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .meta-card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--gw-muted); margin-bottom: 18px; }
+  .meta-platform-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+    padding: 5px 12px; border-radius: 20px; margin-bottom: 16px;
+  }
+
+  /* CAMPAIGN ROW */
+  .campaign-table { width: 100%; border-collapse: collapse; }
+  .campaign-table th {
+    font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--gw-muted); border-bottom: 2px solid #f0f0f0; padding: 8px 6px; text-align: left;
+  }
+  .campaign-table td { font-size: 12px; padding: 10px 6px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+  .campaign-table tr:last-child td { border-bottom: none; }
+  .campaign-name { font-weight: 700; color: var(--gw-text); }
+  .campaign-metric { font-weight: 800; color: var(--gw-fucsia); }
+  .campaign-sub { font-size: 10px; color: var(--gw-muted); font-weight: 600; }
+
+  /* STATUS PILL */
+  .pill {
+    font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+    padding: 3px 8px; border-radius: 20px; display: inline-block;
+  }
+  .pill.green { background: #dcfce7; color: #16a34a; }
+  .pill.yellow { background: #fef9c3; color: #ca8a04; }
+  .pill.blue { background: #dbeafe; color: #1d4ed8; }
+
+  /* DIVIDER */
+  .section-divider {
+    height: 1px; background: linear-gradient(to right, var(--gw-fucsia), transparent);
+    margin: 32px 0;
+  }
+
+  /* INSIGHTS BOX */
+  .insights-box {
+    background: linear-gradient(135deg, var(--gw-fucsia) 0%, var(--gw-fucsia-dark) 100%);
+    color: #fff; border-radius: var(--gw-radius); padding: 22px 26px;
+  }
+  .insights-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; opacity: .8; margin-bottom: 14px; }
+  .insight-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .insight-item:last-child { margin-bottom: 0; }
+  .insight-bullet { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.7); flex-shrink: 0; margin-top: 5px; }
+  .insight-text { font-size: 12px; font-weight: 600; line-height: 1.5; opacity: .95; }
+
+  /* SLIDE BG DECO */
+  .deco {
+    position: absolute; border-radius: 50%;
+    pointer-events: none; z-index: 0;
+  }
+  .slide-inner { position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-dot active" id="dot-0" onclick="scrollToSlide(0)"></div>
+  <span class="nav-label">Google Ads</span>
+  <div class="nav-sep"></div>
+  <div class="nav-dot" id="dot-1" onclick="scrollToSlide(1)"></div>
+  <span class="nav-label">Meta Mensajes</span>
+  <div class="nav-badge">Junio MTD · 1–18 Jun</div>
+</nav>
+
+<!-- ===================== SLIDE 01 — GOOGLE ADS JUNIO MTD ===================== -->
+<section class="slide" id="slide-0">
+  <div class="deco" style="width:420px;height:420px;background:radial-gradient(circle,rgba(255,15,123,.07),transparent);top:-100px;right:-80px;"></div>
+  <div class="slide-inner">
+
+    <div class="slide-header-row">
+      <div class="slide-header">Google Ads</div>
+      <span class="slide-period">Overview · <strong>1 al 18 de Junio 2026</strong></span>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-row kpi-4" style="margin-bottom:20px;">
+      <div class="kpi-card">
+        <div class="kl">Facturación Total</div>
+        <div class="kv">$14.8M</div>
+        <div class="ks">18 días de mes</div>
+      </div>
+      <div class="kpi-card light">
+        <div class="kl">Inversión Total</div>
+        <div class="kv">$449.7K</div>
+        <div class="ks">3 campañas activas</div>
+      </div>
+      <div class="kpi-card light">
+        <div class="kl">ROAS Global</div>
+        <div class="kv">33.0x</div>
+        <div class="ks">Conv. value / spend</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl">Conversiones</div>
+        <div class="kv">40.4</div>
+        <div class="ks">CPA prom. $11,130</div>
+      </div>
+    </div>
+
+    <!-- Main layout -->
+    <div class="main-layout">
+
+      <!-- Donut chart -->
+      <div class="chart-card">
+        <div class="chart-title">Facturación por campaña</div>
+        <div class="chart-wrap">
+          <canvas id="donutJunio"></canvas>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#FF0F7B;"></div>
+            <div class="legend-text">
+              <div class="legend-name">Brand</div>
+              <div class="legend-val">$12.4M · 83.3%</div>
+            </div>
+            <div class="legend-roas">ROAS 82.8x</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#FF69B4;"></div>
+            <div class="legend-text">
+              <div class="legend-name">Otoño / Invierno</div>
+              <div class="legend-val">$1.5M · 10.4%</div>
+            </div>
+            <div class="legend-roas">ROAS 10.3x</div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#c084fc;"></div>
+            <div class="legend-text">
+              <div class="legend-name">Mayorista</div>
+              <div class="legend-val">$942K · 6.3%</div>
+            </div>
+            <div class="legend-roas">ROAS 6.2x</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share bars vs Mayo -->
+      <div class="share-section">
+        <div class="share-title">Share de facturación vs Mayo</div>
+
+        <div class="share-item">
+          <div class="share-label-row">
+            <span class="share-name">Brand</span>
+            <span class="share-pct">83.3%</span>
+          </div>
+          <div class="share-bar-bg">
+            <div class="share-bar-fill" style="width:83.3%;background:#FF0F7B;"></div>
+          </div>
+          <div class="share-vs">Mayo: 73.4% → <span class="up">▲ +9.9pp</span></div>
+        </div>
+
+        <div class="share-item">
+          <div class="share-label-row">
+            <span class="share-name">Otoño / Invierno</span>
+            <span class="share-pct">10.4%</span>
+          </div>
+          <div class="share-bar-bg">
+            <div class="share-bar-fill" style="width:10.4%;background:#FF69B4;"></div>
+          </div>
+          <div class="share-vs">Mayo: 9.4% → <span class="up">▲ +1.0pp</span></div>
+        </div>
+
+        <div class="share-item">
+          <div class="share-label-row">
+            <span class="share-name">Mayorista</span>
+            <span class="share-pct">6.3%</span>
+          </div>
+          <div class="share-bar-bg">
+            <div class="share-bar-fill" style="width:6.3%;background:#c084fc;"></div>
+          </div>
+          <div class="share-vs">Mayo: 17.2% → <span class="down">▼ -10.9pp</span></div>
+        </div>
+
+        <!-- Detalle de campañas -->
+        <div style="margin-top:24px;">
+          <div class="share-title">Detalle por campaña</div>
+          <table class="campaign-table">
+            <thead>
+              <tr>
+                <th>Campaña</th>
+                <th>Inversión</th>
+                <th>Conv.</th>
+                <th>CPA</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="campaign-name">Brand</span></td>
+                <td><span class="campaign-metric">$149.3K</span></td>
+                <td>33.25</td>
+                <td>$4,491</td>
+              </tr>
+              <tr>
+                <td><span class="campaign-name">Otoño / Invierno</span></td>
+                <td><span class="campaign-metric">$149.3K</span></td>
+                <td>4.33</td>
+                <td>$34,448</td>
+              </tr>
+              <tr>
+                <td><span class="campaign-name">Mayorista</span></td>
+                <td><span class="campaign-metric">$151.1K</span></td>
+                <td>2.83</td>
+                <td>$53,318</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /main-layout -->
+
+    <!-- Insights -->
+    <div style="margin-top:24px;">
+      <div class="insights-box">
+        <div class="insights-title">Puntos clave — 18 días</div>
+        <div class="insight-item">
+          <div class="insight-bullet"></div>
+          <div class="insight-text">Brand recupera share vs Mayo (+9.9pp) — la campaña de términos de negocio concentra el 83% de la facturación con un ROAS excepcional de 82.8x.</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-bullet"></div>
+          <div class="insight-text">Mayorista pierde share en el mes pero mantiene inversión estable — natural dado el foco en temporada OI para usuarios retail. CPA de $53K refleja tickets altos de mayoristas.</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-bullet"></div>
+          <div class="insight-text">OI consolida posición con 10.4% del share y ROAS de 10.3x — la campaña ya está traccionando búsquedas de temporada.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /slide-inner -->
+</section>
+
+<!-- ===================== SLIDE 02 — META MENSAJES ===================== -->
+<section class="slide" id="slide-1" style="background:#fff;">
+  <div class="deco" style="width:500px;height:500px;background:radial-gradient(circle,rgba(255,15,123,.05),transparent);bottom:-150px;left:-100px;"></div>
+  <div class="slide-inner">
+
+    <div class="slide-header-row">
+      <div class="slide-header">Meta Mensajes</div>
+      <span class="slide-period">Performance · <strong>1 al 18 de Junio 2026</strong></span>
+    </div>
+
+    <!-- KPIs Meta -->
+    <div class="kpi-row kpi-4" style="margin-bottom:24px;">
+      <div class="kpi-card">
+        <div class="kl">Gasto</div>
+        <div class="kv">$20.9K</div>
+        <div class="ks">ARS · 18 días</div>
+      </div>
+      <div class="kpi-card light">
+        <div class="kl">Conversaciones</div>
+        <div class="kv">40</div>
+        <div class="ks">Iniciadas · Instagram</div>
+      </div>
+      <div class="kpi-card light">
+        <div class="kl">Costo por Conv.</div>
+        <div class="kv">$523</div>
+        <div class="ks">ARS por mensaje</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kl">Alcance</div>
+        <div class="kv">3,493</div>
+        <div class="ks">Personas únicas</div>
+      </div>
+    </div>
+
+    <!-- Main layout 2 cols -->
+    <div class="main-layout" style="gap:24px;">
+
+      <!-- Performance card -->
+      <div class="meta-card">
+        <div class="meta-card-title">Campaña activa</div>
+        <div class="meta-platform-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          Instagram DM
+        </div>
+
+        <div style="background:#f9f9f9;border-radius:10px;padding:16px;margin-bottom:16px;">
+          <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--gw-muted);margin-bottom:10px;">GTW | Interacción - Instagram</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div style="font-size:10px;color:var(--gw-muted);font-weight:600;">Impresiones</div>
+              <div style="font-size:18px;font-weight:900;color:var(--gw-text);">4,196</div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:var(--gw-muted);font-weight:600;">Frecuencia</div>
+              <div style="font-size:18px;font-weight:900;color:var(--gw-text);">1.20x</div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:var(--gw-muted);font-weight:600;">CTR Efecto</div>
+              <div style="font-size:18px;font-weight:900;color:var(--gw-fucsia);">1.15%</div>
+              <div style="font-size:9px;color:var(--gw-muted);">Conv / Impresiones</div>
+            </div>
+            <div>
+              <div style="font-size:10px;color:var(--gw-muted);font-weight:600;">Estado</div>
+              <div style="margin-top:4px;"><span class="pill green">Activa</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini bar chart visual -->
+        <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--gw-muted);margin-bottom:10px;">Ritmo de conversaciones</div>
+        <div style="background:#f0f0f0;border-radius:8px;height:6px;margin-bottom:6px;overflow:hidden;">
+          <div style="width:60%;height:100%;background:linear-gradient(90deg,#833ab4,#fd1d1d,#fcb045);border-radius:8px;"></div>
+        </div>
+        <div style="font-size:10px;color:var(--gw-muted);">~2.2 conv/día · Proyección mes: <strong style="color:var(--gw-fucsia);">~67 conversaciones</strong></div>
+      </div>
+
+      <!-- Análisis e insights -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+
+        <div class="chart-card">
+          <div class="chart-title">Eficiencia del canal</div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:#f9f9f9;border-radius:10px;">
+              <div>
+                <div style="font-size:10px;color:var(--gw-muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Costo / Conversación</div>
+                <div style="font-size:22px;font-weight:900;color:var(--gw-fucsia);">$523 ARS</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px;color:var(--gw-muted);font-weight:700;">~0.56 USD</div>
+                <div style="margin-top:4px;"><span class="pill green">Muy eficiente</span></div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:#f9f9f9;border-radius:10px;">
+              <div>
+                <div style="font-size:10px;color:var(--gw-muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">CPM (costo/1000 imp.)</div>
+                <div style="font-size:22px;font-weight:900;color:var(--gw-text);">$4,984</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px;color:var(--gw-muted);font-weight:700;">ARS</div>
+                <div style="margin-top:4px;"><span class="pill blue">Normal</span></div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:#f9f9f9;border-radius:10px;">
+              <div>
+                <div style="font-size:10px;color:var(--gw-muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Alcance único</div>
+                <div style="font-size:22px;font-weight:900;color:var(--gw-text);">3,493</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px;color:var(--gw-muted);font-weight:700;">$5.99/persona</div>
+                <div style="margin-top:4px;"><span class="pill green">Eficiente</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insights-box">
+          <div class="insights-title">Puntos clave</div>
+          <div class="insight-item">
+            <div class="insight-bullet"></div>
+            <div class="insight-text">Costo por conversación de $523 ARS es muy competitivo para el canal — la campaña de mensajes está funcionando en su primera quincena.</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-bullet"></div>
+            <div class="insight-text">40 conversaciones en 18 días (~2.2/día). Próximo paso: revisar qué porcentaje de esas conversaciones se convierte en venta concreta.</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-bullet"></div>
+            <div class="insight-text">Oportunidad: ampliar el presupuesto si el cierre de ventas es positivo. Con $20K gastados, el potencial de escala es alto dado el CPL bajo.</div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /main-layout -->
+
+  </div><!-- /slide-inner -->
+</section>
+
+<script>
+// ---- DONUT JUNIO ----
+const ctx = document.getElementById('donutJunio').getContext('2d');
+new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Brand', 'Otoño / Invierno', 'Mayorista'],
+    datasets: [{
+      data: [12367733, 1537066, 942183],
+      backgroundColor: ['#FF0F7B', '#FF69B4', '#c084fc'],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            const val = ctx.raw;
+            const fmt = val >= 1000000
+              ? '$' + (val/1000000).toFixed(1) + 'M'
+              : '$' + (val/1000).toFixed(0) + 'K';
+            const total = ctx.dataset.data.reduce((a,b) => a+b, 0);
+            const pct = ((val/total)*100).toFixed(1);
+            return ` ${ctx.label}: ${fmt} (${pct}%)`;
+          }
+        }
+      }
+    }
+  }
+});
+
+// ---- NAV DOTS ----
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = Array.from(slides).indexOf(entry.target);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.5 });
+slides.forEach(s => observer.observe(s));
+
+function scrollToSlide(i) {
+  slides[i].scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
